@@ -7,6 +7,24 @@ const ENTRY =
 if (ENTRY.length > 280) {
   throw new Error(`Entry is ${ENTRY.length} chars, over the 280-char limit.`);
 }
+if (ENTRY.length < 1) {
+  throw new Error("Entry must not be empty");
+}
+
+// The judge brief needs exactly two things: one Bitcoin price number for
+// 00:00 UTC on 8 December 2026, plus one sentence of reasoning. Check both
+// are actually in the text before writing it out.
+const priceMatch = ENTRY.match(/\$([\d,]+(?:\.\d+)?)/);
+if (!priceMatch) {
+  throw new Error("Entry must state a Bitcoin price number");
+}
+const price = Number(priceMatch[1].replace(/,/g, ""));
+if (!Number.isFinite(price) || price <= 0) {
+  throw new Error(`Entry price must be a positive number, got ${priceMatch[1]}`);
+}
+if (!ENTRY.includes("00:00 UTC on 8 December 2026")) {
+  throw new Error("Entry must name the target moment 00:00 UTC on 8 December 2026");
+}
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
